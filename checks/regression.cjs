@@ -23,7 +23,7 @@ const {webkit,chromium}=require('playwright'),assert=require('node:assert/strict
    }
    for(let i=0;i<pages.length;i++){go(i);await document.fonts.ready;test(i)}
    for(let i=0;i<areas.length;i++){go(first[1],i);test('area'+i)}
-   go(0);
+   go(HOME);test("cover");
    const stamp=document.querySelector('.rubber').getAnimations()[0];
    if(stamp){
     stamp.pause();

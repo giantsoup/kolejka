@@ -17,7 +17,7 @@ async function review(engine,devices){
    await document.fonts.ready;
    const wrong=[],scrolls=[],overlap=[];
    const fits=(el)=>el.getBoundingClientRect();
-   for(let i=0;i<pages.length;i++){
+   for(let i=HOME;i<pages.length;i++){
     go(i);await document.fonts.ready;
     const root=document.documentElement;
     if(root.scrollWidth>innerWidth+1||!$('lesson-title').innerText.trim())wrong.push(['layout',i,root.scrollWidth]);
@@ -36,7 +36,7 @@ async function review(engine,devices){
       });
     }
    }
-   go(0);
+   go(HOME);
    return {wrong,scrolls,overlap,n:pages.length,chapter:first,areas:areas.length}
   });
   console.log(key,JSON.stringify(output));
@@ -46,7 +46,26 @@ async function review(engine,devices){
    const click=async(sel)=>page.locator(sel).tap();
    const current=()=>page.evaluate(()=>at);
    await page.emulateMedia({reducedMotion:'no-preference'});
-   for(let i=1;i<output.n;i++){
+   const checkCover=async()=>{
+    assert.equal(await page.locator('.primary').innerText(),'Start guide');
+    assert.equal(await page.locator('.chapter-num,.position,.back-btn').count(),0);
+   };
+   const checkGoal=async()=>{
+    assert.equal(await page.locator('#lesson-title').innerText(),'Be first to fill your list.');
+    assert.equal(await page.locator('.position').innerText(),'01 / 04');
+    assert.equal(await page.locator('.primary').innerText(),'Next');
+   };
+   await checkCover();
+   await click('.primary');await checkGoal();
+   await page.reload();await checkGoal();
+   await click('.back-btn');await checkCover();
+   await click('#menu');
+   assert.equal(await page.locator('.chapter-row[aria-current]').count(),0);
+   await page.locator('.chapter-row').first().tap();await checkGoal();
+   await click('.brand');await checkCover();
+   await page.keyboard.press('ArrowRight');await checkGoal();
+   await page.keyboard.press('ArrowLeft');await checkCover();
+   for(let i=0;i<output.n;i++){
     await click('.primary');assert.equal(await current(),i);
     if(await page.locator('#replay').isVisible())await click('#replay');
     if(i===output.chapter[1]){

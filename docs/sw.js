@@ -1,6 +1,6 @@
 // Only handle files for this guide. Other projects on this origin have their own caches.
 const prefix = 'kolejka-guide-';
-const version = prefix + '2cce0be50c594b51';
+const version = prefix + 'd4d26e17495bfffd';
 const scope = self.registration.scope;
 const files = ['index.html','manifest.webmanifest','apple-touch-icon.png','icon-32.png','icon-192.png','icon-512.png'];
 const urls = files.map(file=>new URL(file,scope).href);

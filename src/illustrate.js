@@ -104,6 +104,13 @@ function listArt(n=2,filled=0){
  }
  return drawing(s,data[0]+', list '+n+' with '+(Array.isArray(filled)?filled.reduce((a,b)=>a+b,0):filled)+' goods collected',225)
 }
+function goalArt(){
+ let art=label('YOUR FAMILY',180,28,17)+line(20,103,340,103,'3 4')+label('10 GOODS TO COLLECT',180,130,17);
+ for(let i=0;i<5;i++)art+=pop(pawn('R',62+i*59,65,1.12),i*.12);
+ const goods=lists[1][1].flatMap((amount,shop)=>Array(amount).fill(shop));
+ goods.forEach((shop,n)=>{art+=pop(good(shop,31+n*31+shop*6,165,.77),.72+n*.10)});
+ return drawing(art,'Five red family pawns and ten goods to collect.');
+}
 function familyArt(){
  let s=Array.from({length:5},(_,i)=>pop(pawn('R',60+i*60,47,1.19),i*.17)).join('');
  s+=line(25,82,335,82,'3 4')+deck(83,145,1.12,red,7)+label('7',79,196,13,ink,'middle','type');

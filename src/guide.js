@@ -24,7 +24,7 @@ function lesson(ch,title,body,visual,extra={}){
  pages.push({ch,title,body,visual,...extra});
 }
 const p3=t=>`<strong>3 players</strong> ${t}`;
-lesson(0,'Be first to fill your list.','Send your family to queue before the shops get their deliveries. Use <em>karty kolejki</em> to move ahead, then buy or trade for all <strong>10 goods</strong> on your <em>lista zakupów</em>.',null,{cover:true});
+lesson(0,'Be first to fill your list.','Send your five family members to queue before the shops get their deliveries. Use <em>karty kolejki</em> to move ahead, then buy or trade for all <strong>10 goods</strong> on your <em>lista zakupów</em>.',goalArt,{tag:'Cel gry'});
 lesson(0,'What counts as ten?','Each list needs four goods from one shop, three from another, then two and one. <strong>The category is what counts.</strong> Any four groceries will do for list 2.',()=>listArt(2,10),{tag:'Lista zakupów',link:tinyLink('lists','See all five lists')});
 lesson(0,'A day in six phases','You pick a line before you know what will arrive. Once the deliveries are out, the cards can change who gets served. At closing time, anyone still waiting can keep their place.',phaseStrip,{static:true,note:'Five days make a week. After Friday, do the Sobota reset and keep playing until someone wins.'});
 lesson(0,'Who wins a close finish?','The instant you buy or trade for your last required item, you win. If families finish at the same queue position in different shops, <strong>the most extra goods wins</strong>. Still tied? It’s a draw.',contest,{tag:'Koniec gry',note:'If every truck and shop is empty, finish the day including bazar trades. Fewest missing items wins, then most extras, then a draw.'});
