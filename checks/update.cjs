@@ -71,8 +71,46 @@ async function check(engine){
   await context.setOffline(true);
   await p.goto(base);
   assert.equal(await p.locator('.position').innerText(),'02 / 04');
+  // No connection available. Both editions must share the lesson and zoom.
+  const language=async lang=>{
+   await p.locator('#menu').tap();
+   await p.locator('#paper [data-lang="'+lang+'"]').tap();
+   assert.equal(await p.locator('html').getAttribute('lang'),lang);
+  };
+  await language('pl');
+  assert.equal(await p.locator('.position').innerText(),'02 / 04');
+  assert.equal(await p.locator('#lesson-title').innerText(),'Które towary się liczą?');
+  await p.goto(base);
+  assert.equal(await p.title(),'Kolejka · Jak grać');
+  await p.locator('#menu').tap();
+  await p.locator('.chapter-row').nth(1).tap();
+  await p.locator('.pin9').tap();
+  assert.equal(await p.locator('#lesson-title').innerText(),'Samochody');
+  await language('en');
+  assert.equal(await p.locator('#lesson-title').innerText(),'Trucks');
+  await language('pl');
+  assert.equal(await p.locator('#lesson-title').innerText(),'Samochody');
+  await p.locator('.brand').tap();
+  await p.waitForSelector('.availability[data-state=ready]');
+  assert.equal(await p.locator('#page .availability').innerText(),'Działa offline');
+  await p.locator('#page .availability').tap();
+  assert.equal(await p.locator('.pdf-link').getAttribute('href'),'./Kolejka-PL.pdf');
+  await p.locator('#close').tap();
+  await p.locator('.language').tap();
+  assert.equal(await p.locator('.primary').innerText(),'Start guide');
+  await p.goto(base+'?lang=pl');
+  assert.equal(await p.locator('.primary').innerText(),'Zaczynamy');
+  await context.setOffline(false);
+  await update();
+  await p.waitForSelector('.cover .updated');
+  assert.equal(await p.locator('.updated').textContent(),'Zaktualizowano');
+  assert.equal(p.url(),base+'?lang=pl');
+  await p.goto(base+'update.html?lang=pl');
+  await p.waitForSelector('.cover .availability[data-state=ready]');
+  assert.equal(await p.locator('#lesson-title').innerText(),'Za czym ta kolejka?');
+  assert.equal(downloads,6);
   assert.deepEqual(errors,[]);
-  console.log(engine.name(),'direct update, menu refresh, saved lesson, failed download, offline fallback and retry passed');
+  console.log(engine.name(),'direct update, menu refresh, saved lesson, failed download, offline fallback, retry and bilingual switching passed');
  }finally{
   await browser.close();
   server.close();

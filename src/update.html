@@ -28,6 +28,12 @@ a{color:#b63424}
 <script>
 'use strict';
 /*UPDATE*/
+if(isPL){
+ document.title='Kolejka · Aktualizacja';
+ document.getElementById('update-guide').textContent='Spróbuj ponownie';
+ document.querySelector('a').textContent='Wróć do przewodnika';
+ document.querySelector('a').href='./?lang=pl';
+}
 updateGuide();
 </script>
 </body>

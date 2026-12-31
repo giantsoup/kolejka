@@ -12,7 +12,9 @@ self.addEventListener('install',event=>{
     // Bypass old HTTP cache entries. Only replace the offline document once the
     // complete download matches this build and the other assets are available.
     const request = new URL(guide);
-    request.searchParams.set('build',new URL(self.location.href).searchParams.get('refresh')||version);
+    request.searchParams.set('build',version);
+    const refresh=new URL(self.location.href).searchParams.get('refresh');
+    if(refresh)request.searchParams.set('refresh',refresh);
     const response = await fetch(request,{cache:'no-store',integrity:'GUIDE_INTEGRITY'});
     if(!response.ok)throw new Error('Guide download failed');
     await cache.addAll(urls.slice(1).map(url=>new Request(url,{cache:'reload'})));
@@ -45,8 +47,8 @@ self.addEventListener('fetch',event=>{
 });
 // The entire guide (including artwork, type and animation code) lives in one document.
 self.addEventListener('message',event=>{
-  const legacy = event.data==='check-guide';
-  if((!legacy&&event.data!=='check-saved-guide')||!event.ports[0])return;
+  const legacy = event.data==='check-guide'||event.data==='check-saved-guide';
+  if((!legacy&&event.data!=='check-bilingual-guide')||!event.ports[0])return;
   event.waitUntil((async()=>{
     const cache = await caches.open(version);
     let saved = await cache.match(guide,{ignoreVary:true});
@@ -57,13 +59,14 @@ self.addEventListener('message',event=>{
     return !!saved?.ok;
   })().then(ok=>{
     event.ports[0].postMessage(ok);
-    // Older Home Screen copies only ask about offline availability when the
-    // controller changes. Reload those documents once to expose the new menu.
+    // Reload older, English-only documents once after activating the bilingual
+    // cache. Preserve a direct link to the Polish edition.
     if(ok&&legacy&&event.source?.type==='window'){
       const url = new URL(event.source.url);
       if(url.searchParams.has('migrated'))return;
+      const polish = url.searchParams.get('lang')==='pl';
       url.search = url.hash = '';
-      if(url.href===scope||url.href===guide)return event.source.navigate(url.href+'?migrated').catch(()=>{});
+      if(url.href===scope||url.href===guide)return event.source.navigate(url.href+'?migrated'+(polish?'&lang=pl':'')).catch(()=>{});
     }
   },()=>event.ports[0].postMessage(false)));
 });

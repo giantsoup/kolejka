@@ -51,7 +51,20 @@ h1{font:400 29.4cqw/1.08 Anton,Impact,sans-serif;letter-spacing:-.02em;filter:ur
 .cover .lesson{padding-bottom:10px}
 footer{z-index:3;position:sticky;bottom:0;margin:0 calc(-1 * var(--edge));padding:13px var(--edge) max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:17px;justify-content:space-between;background:linear-gradient(transparent 0,var(--paper) 15%,var(--paper) 100%)}
 .primary{min-height:54px;background:var(--red);color:#fff7e6;min-width:37%;font-size:19px;gap:15px;border-radius:4px;padding:0 21px;box-shadow:inset 0 -3px #7e211940;letter-spacing:.005em}
-.cover .primary{width:100%;font-size:20px;min-height:57px}
+.cover .primary{flex:1;font-size:20px;min-height:57px;white-space:nowrap}
+.cover footer{gap:12px}
+.language{border:1.5px solid var(--navy);border-radius:4px;min-height:57px;padding:0 16px;gap:7px}
+.languages{display:flex;border:1.5px solid var(--navy);border-radius:4px;margin:7px 0;overflow:hidden}
+.languages button{flex:1;gap:6px}
+.languages button[aria-pressed=true]{background:var(--navy);color:var(--paper)}
+html:lang(pl){--replay-space:92px}
+html:lang(pl) .rubber{right:0;letter-spacing:.09em}
+@media(max-width:374px){.language{padding:0 11px}.cover .primary{font-size:18px;gap:6px}}
+@media(max-height:760px){.language{min-height:52px}}
+@media(min-width:850px),(max-height:525px) and (orientation:landscape) and (min-width:650px){
+ .cover footer{flex-direction:column;align-items:stretch;gap:7px}
+ .language{min-height:44px}
+}
 .back-btn{min-height:50px;gap:7px;padding-right:4px}
 .segments{display:flex;gap:4px;align-items:center;flex:1;max-width:138px}
 .segments span{background:#d4c9b4;height:4px;flex:1}
@@ -118,7 +131,7 @@ html:has(dialog[open]){overflow:hidden}
 #paper p{margin:12px 0 16px}
 .chapter-row,.area-row,summary{width:100%;justify-content:space-between;min-height:53px;text-align:left;font-size:18px;padding:13px 0;line-height:1.2}
 .chapter-row,.area-row,details{border-bottom:1px dashed var(--rule)}
-.chapter-row{gap:16px}
+.chapter-row{gap:16px;padding:9px 0}
 .chapter-row>span{font:500 15px var(--mono);color:var(--red)}
 .chapter-row>div{flex:1}
 .chapter-row b{font:700 23px var(--display)}
@@ -215,7 +228,7 @@ details>div .text-link{margin:4px 0 -6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @media(max-width:849px){
- .visual:has(#replay)+.lesson .phase{min-height:40px;padding-right:78px;margin-top:-8px}
+ .visual:has(#replay)+.lesson .phase{min-height:40px;padding-right:var(--replay-space,78px);margin-top:-8px}
  .spread:has(.phase) .visual{margin-bottom:0}
  .spread:has(.phase) #replay{position:absolute;bottom:-54px;right:0;margin:0;z-index:1}
  .lesson:has(.phase) h2{margin-top:5px}
@@ -232,6 +245,7 @@ details>div .text-link{margin:4px 0 -6px}
  .lesson:has(.phase) h2{margin-top:0}
  aside{margin-top:12px;line-height:1.32}
  .camera.square{min-width:min(100%,224px)}
+ .visual:not(.board-overview) .camera.tall{min-width:min(100%,254px)}
  .map .lesson .text-link{margin-top:0}
  footer{padding-top:11px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 }

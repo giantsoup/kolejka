@@ -1,7 +1,7 @@
 {
-  "name": "Kolejka · How to play",
+  "name": "Kolejka · Jak grać / How to play",
   "short_name": "Kolejka",
-  "description": "An illustrated offline guide to Kolejka with a sample day, card animations and a quick reference.",
+  "description": "Ilustrowany przewodnik po grze Kolejka. An illustrated offline guide in Polish and English.",
   "lang": "en",
   "id": "./",
   "scope": "./",

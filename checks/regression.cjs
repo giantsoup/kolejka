@@ -6,6 +6,8 @@ const {webkit,chromium}=require('playwright'),assert=require('node:assert/strict
  const p=await b.newPage({viewport:{width:402,height:874},hasTouch:true,isMobile:true});
  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/docs/index.html').href);
  await p.evaluate(()=>document.fonts.ready);
+ for(const lang of ['en','pl']){
+ await p.evaluate(lang=>switchLanguage(lang),lang);
  for(const reduce of [false,true]){
   await p.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'});
   const check=await p.evaluate(async()=>{
@@ -34,9 +36,10 @@ const {webkit,chromium}=require('playwright'),assert=require('node:assert/strict
    }
    return {count,invalid,over,badText}
   });
-  console.log(engine.name(),reduce?'reduced motion':'standard motion',JSON.stringify(check));
+  console.log(engine.name(),lang,reduce?'reduced motion':'standard motion',JSON.stringify(check));
   assert.deepEqual(check.invalid,[]);assert.deepEqual(check.badText,[]);assert.deepEqual(check.over,[]);
   if(reduce)assert.equal(check.count,0);
+ }
  }
  }finally{await b.close()}
  }

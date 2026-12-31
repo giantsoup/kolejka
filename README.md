@@ -1,8 +1,16 @@
 # Kolejka
 
-[Open the illustrated guide](https://giantsoup.github.io/kolejka/) · [Get the PDF](https://giantsoup.github.io/kolejka/Kolejka.pdf)
+[Przewodnik po polsku](https://giantsoup.github.io/kolejka/?lang=pl) · [PDF po polsku](https://giantsoup.github.io/kolejka/Kolejka-PL.pdf)
 
-An unofficial, English-language companion to Karol Madaj’s Polish board game. Follow a four-player day, explore the board, or open Ściąga to look up a card, player count or rule. Polish labels match the pieces in the box.
+[English guide](https://giantsoup.github.io/kolejka/?lang=en) · [English PDF](https://giantsoup.github.io/kolejka/Kolejka.pdf)
+
+An unofficial bilingual companion to Karol Madaj’s Polish board game. Follow a four-player day, explore the board, or open Ściąga to look up a card, player count or rule. Polish labels match the pieces in the box.
+
+Choose **Polski** or **English** on the cover or in **Chapters**. Both languages work offline, share one bookmark and keep the same board view when you switch.
+
+## Po polsku
+
+Wybierz **Polski** na okładce lub w menu **Chapters**. Aby korzystać z obu wersji językowych bez internetu, dodaj przewodnik do ekranu początkowego w Safari. Otwórz go z nowej ikony i poczekaj na komunikat **Działa offline**. Aktualizację znajdziesz w menu **Rozdziały → Pobierz najnowszą wersję**.
 
 ## Take it offline on iPhone
 

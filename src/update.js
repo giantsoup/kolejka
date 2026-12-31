@@ -1,5 +1,9 @@
 // Also embedded in update.html, a network-only entry point for older installations.
 let updating=false;
+const downloadingText=()=>tr('Downloading the latest guide…','Pobieranie najnowszej wersji…');
+function updateTarget(file){
+ return file+'?updated='+Date.now()+(isPL?'&lang=pl':'');
+}
 async function updateGuide(){
  if(updating)return;
  updating=true;
@@ -9,12 +13,12 @@ async function updateGuide(){
   button.disabled=updating;
   document.getElementById('update-status').textContent=message;
  };
- show('Downloading the latest guide…');
+ show(downloadingText());
  let timer;
  try{
   if(location.protocol==='file:')throw new Error('A connection is required');
   if(!navigator.serviceWorker){
-   const fresh='./index.html?updated='+Date.now();
+   const fresh=updateTarget('./index.html');
    const response=await fetch(fresh,{cache:'reload'});
    if(!response.ok)throw new Error('Guide download failed');
    await response.arrayBuffer();
@@ -42,10 +46,10 @@ async function updateGuide(){
    });
   };
   await Promise.race([install(),new Promise((_,reject)=>{timer=setTimeout(reject,30000)})]);
-  location.replace('./?updated='+Date.now());
+  location.replace(updateTarget('./'));
  }catch{
   updating=false;
-  show('Couldn’t update. Check your connection and try again. Any saved copy is unchanged.');
+  show(tr('Couldn’t update. Check your connection and try again. Any saved copy is unchanged.','Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie. Poprzednia kopia pozostaje bez zmian.'));
  }finally{clearTimeout(timer)}
 }
 document.addEventListener('click',event=>{

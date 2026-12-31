@@ -1,5 +1,4 @@
 const shops=['Spożywczy','RTV-AGD','Meble','Odzież','Kiosk'];
-const types=['groceries','appliances','furniture','clothes','kiosk goods'];
 const colors=['#ae4813','#826607','#665283','#b6323d','#146864'];
 const lists=[
   ['Wyposażyć kuchnię', [0,4,3,2,1]],
@@ -8,41 +7,112 @@ const lists=[
   ['Wysłać dzieci na kolonie', [2,1,0,4,3]],
   ['Urządzić mieszkanie z przydziału', [1,0,4,3,2]]
 ];
-const sections=['The big picture','Your board','Setup','One sample day','Karty kolejki','Tips & history'];
-const phases=[
- ['Zajmowanie miejsc w kolejkach','Join the queues','In clockwise order from the starter, place one free pawn at a time at the back of a shop or bazar queue. Repeat until all are placed. Skip this on day one.'],
- ['Dostawa towaru','Make deliveries','The kierownik turns up the day’s delivery cards and moves the indicated goods from trucks to shops. Deliver only what remains.'],
- ['Przepychanki kolejkowe','Play cards','Starting player first, then clockwise. Play and resolve one card or say “pas”. Put a passed hand face down on top of your own deck and sit out the rest of this phase. Stop after at most three rounds.'],
- ['Otwarcie sklepów','Open the shops','Serve the front of every open queue at once, then the next rank. Each buyer goes home with one good. A spekulant sends its good to the bazar and rejoins the same line at the back. Leftovers and unserved pawns stay.'],
- ['Wymiana na bazarze','Trade at the market','Take turns in bazar queue order. Give two goods for one, or one for one when taking the przekupka’s category. Make as many trades as you like, then return home. If you pass, stay or go home.'],
- ['TePeZet','Close for the day','Move used deliveries face down to kosz. Clear Remanent to the used queue cards. Advance the przekupka, doing Sobota if she was on R. Draw up to three, recall any of your pawns you want, then pass the start token clockwise.']
-];
-const saturday='After Friday, shuffle all deliveries back together. Return used karty kolejki by color. Each player shuffles only those returned cards and puts them underneath their draw pile. Reset the przekupka to B. Now refill hands, recall pawns if you like and pass the start token.';
-const cards=[
- ['Pan tu nie stał','Move one of your pawns one place closer to the shop.','Choose your own pawn with someone directly ahead of it.','Red skips past Blue.'],
- ['Matka z dzieckiem na ręku','Take one of your pawns straight to the front of its queue.','Your pawn must actually move. You can’t pick one that is already first.','Red goes from third to first.'],
- ['Krytyka władzy','Send any pawn back exactly two places. You may target yourself or a spekulant.','There must be at least two pawns behind the one you choose.','Blue drops behind two shoppers.'],
- ['Lista społeczna','Reverse a whole shop queue, including the spekulant. The last pawn becomes first.','A one-pawn line cannot change order. Another copy can reverse the line again.','The spekulant takes the lead.'],
- ['Szczęśliwy traf','Move one of your pawns into second place in a different shop queue.','Pick a different shop with a first pawn to stand behind. All five shops count as neighbours.','Red joins another queue in second place.'],
- ['Pomyłka w dostawie','Move one item from a shop to any other shop. It keeps its original category.','The first shop needs stock. You can’t take from a truck or the bazar.','A grocery item ends up at Meble.'],
- ['Zwiększona dostawa','Add one more item from a truck to its matching shop.','That shop must have received a delivery in phase 2 today, and its truck must still have stock.','Two groceries become three.'],
- ['Towar spod lady','Take one good immediately and bring your first pawn home with it, before the shops open.','You need first place at a shop with goods for sale. A closed shop cannot sell.','Red takes a good and goes home.'],
- ['Remanent','Close one shop for the rest of the day. Put this card on the shop until TePeZet.','Choose an open shop with stock. The queue can still change, but nobody buys there today.','The goods stay on the shelf.'],
- ['Kolega w Komitecie Wojewódzkim PZPR','Privately peek at the next two karty dostawy. Put them back face down in the same order.','You can’t peek if the draw pile is empty. Never search the used deliveries.','Only you see the next deliveries.']
-];
 const counts=[[2,5,6,'3',1],[3,3,8,'3',2],[4,2,9,'1',2],[5,0,11,'–',3]];
-const faq=[
- ['Who wins a tie?','The first buyer or trader to finish the list wins immediately. If several finish at the same queue rank, most surplus goods wins. Still tied? It’s a draw.'],
- ['What if all the goods run out?','If every truck and shop is empty, finish the day, including bazar trades. Fewest missing goods wins. Then compare surplus goods. If still tied, it’s a draw.'],
- ['Do I need a particular product?','Any product of the required category counts. Track the symbol on the good, even if Pomyłka w dostawie moved it to another shop.'],
- ['Can I use a card at the bazar?','No. Cards cannot affect the bazar, its goods or its queue. You cannot trade directly with another family either.'],
- ['Which shops are neighbours?','All five. With Szczęśliwy traf or Pomyłka w dostawie, choose any other shop.'],
- ['Can I play at an empty or closed shop?','All five cards that move pawns can still work there. You may affect a line even if you have nobody in it, as long as the card allows that target. Every card must have an effect.'],
- ['Can we undo another card?','Yes. For example, a second Lista społeczna can reverse the line again.'],
- ['What does the spekulant choose?','It takes the shop’s own category first. If only misdelivered goods remain, take the top one. Send it to its matching bazar pile, then move the pawn to the back of the same line.'],
- ['Can the line extend past the A?','Yes. Start at K, keep pawns touching and continue beyond the printed letters as needed. There is no length limit.'],
- ['Can I check the discard piles?','No. Leave used karty kolejki and karty dostawy alone until the reset.'],
- ['What if my deck runs out?','Draw only what you have. No early reshuffle. Used karty kolejki come back on Sobota, beneath the unplayed cards.'],
- ['What happens on Sobota?',saturday+' With two players, reshuffle deliveries only on the second Saturday.']
+function translatedRules(){
+const sections=tr(['The big picture','Your board','Setup','One sample day','Karty kolejki','Tips & history'],['O co chodzi?','Plansza','Przygotowanie','Przykładowy dzień','Karty kolejki','Rady i historia']);
+const phases=[
+ ['Zajmowanie miejsc w kolejkach',tr('Join the queues',
+   'Ustawcie pionki'),tr('In clockwise order from the starter, place one free pawn at a time at the back of a shop or bazar queue. Repeat until all are placed. Skip this on day one.',
+   'Zacznijcie od gracza ze znacznikiem i grajcie zgodnie z ruchem wskazówek zegara. Dostawiajcie po jednym wolnym pionku na koniec kolejki do sklepu lub na bazar, aż ustawicie wszystkie. Pierwszego dnia pomińcie tę fazę.')],
+ ['Dostawa towaru',tr('Make deliveries',
+   'Rozwieźcie towar'),tr('The kierownik turns up the day’s delivery cards and moves the indicated goods from trucks to shops. Deliver only what remains.',
+   'Kierownik odkrywa dzisiejsze karty dostawy i przenosi wskazane towary z samochodów do sklepów. Jeśli towaru brakuje, dostarcza tyle, ile zostało.')],
+ ['Przepychanki kolejkowe',tr('Play cards',
+   'Zagrajcie karty'),tr('Starting player first, then clockwise. Play and resolve one card or say “pas”. Put a passed hand face down on top of your own deck and sit out the rest of this phase. Stop after at most three rounds.',
+   'Zaczyna gracz ze znacznikiem, potem gracie zgodnie z ruchem wskazówek zegara. Zagraj kartę i od razu wykonaj jej polecenie albo powiedz „pas”. Po spasowaniu odłóż karty z ręki zakryte na wierzch swojego stosu. W tej fazie już nie grasz. Faza trwa najwyżej trzy rundy.')],
+ ['Otwarcie sklepów',tr('Open the shops',
+   'Zróbcie zakupy'),tr('Serve the front of every open queue at once, then the next rank. Each buyer goes home with one good. A spekulant sends its good to the bazar and rejoins the same line at the back. Leftovers and unserved pawns stay.',
+   'We wszystkich otwartych sklepach kupują jednocześnie pierwsze pionki, potem drugie i tak dalej. Każdy wraca do domu z jednym towarem. Spekulant oddaje towar na bazar i wraca na koniec tej samej kolejki. Niesprzedane towary i oczekujące pionki zostają na miejscu.')],
+ ['Wymiana na bazarze',tr('Trade at the market',
+   'Wymieńcie towary'),tr('Take turns in bazar queue order. Give two goods for one, or one for one when taking the przekupka’s category. Make as many trades as you like, then return home. If you pass, stay or go home.',
+   'Wymieniajcie towary w kolejności, w jakiej stoicie na bazarze. Oddaj dwa towary za jeden. Za towar spod znacznika przekupki oddaj tylko jeden. Możesz wymieniać towary, ile razy chcesz. Potem pionek wraca do domu. Jeśli pasujesz, może zostać albo wrócić do domu.')],
+ ['TePeZet',tr('Close for the day',
+   'Zakończcie dzień'),tr('Move used deliveries face down to kosz. Clear Remanent to the used queue cards. Advance the przekupka, doing Sobota if she was on R. Draw up to three, recall any of your pawns you want, then pass the start token clockwise.',
+   'Odłóżcie zakryte karty dostawy do kosza, a karty „Remanent” na stos zagranych kart kolejki. Przesuńcie przekupkę. Jeśli stała na R, czas na sobotnie porządki. Uzupełnijcie rękę do trzech kart. Możecie zabrać do domu dowolne własne pionki. Przekażcie znacznik graczowi po lewej.')]
 ];
-const sources='<p class="sources">Based on the <a target="_blank" rel="noopener noreferrer" href="https://www.trefl.com/media/instruction/0/1/01228_instrukcja.pdf">Trefl Polish rulebook</a> (2020), the cards in this set and the historical essay in the <a target="_blank" rel="noopener noreferrer" href="https://edukacja.ipn.gov.pl/download/210/403725/GBinstrukcja2013podglad.pdf">IPN English booklet</a>. Game by Karol Madaj. This is an unofficial teaching guide.</p>';
+const saturday=tr('After Friday, shuffle all deliveries back together. Return used karty kolejki by color. Each player shuffles only those returned cards and puts them underneath their draw pile. Reset the przekupka to B. Now refill hands, recall pawns if you like and pass the start token.',
+ 'Po piątku potasujcie razem wszystkie karty dostawy. Rozdajcie zagrane karty kolejki według kolorów. Każdy tasuje tylko zwrócone karty i wkłada je pod spód swojego stosu. Ustawcie przekupkę na B. Dobierzcie karty, zabierzcie do domu wybrane pionki i przekażcie znacznik gracza rozpoczynającego.');
+const cards=[
+ ['Pan tu nie stał',tr('Move one of your pawns one place closer to the shop.',
+   'Przesuń swój pionek o jedno miejsce do przodu.'),tr('Choose your own pawn with someone directly ahead of it.',
+   'Wybierz pionek, przed którym ktoś stoi.'),tr('Red skips past Blue.',
+   'Czerwony wyprzedza Niebieskiego.')],
+ ['Matka z dzieckiem na ręku',tr('Take one of your pawns straight to the front of its queue.',
+   'Przesuń swój pionek na sam początek kolejki.'),tr('Your pawn must actually move. You can’t pick one that is already first.',
+   'Nie możesz wybrać pionka, który już stoi na pierwszym miejscu.'),tr('Red goes from third to first.',
+   'Czerwony przesuwa się z trzeciego miejsca na pierwsze.')],
+ ['Krytyka władzy',tr('Send any pawn back exactly two places. You may target yourself or a spekulant.',
+   'Cofnij dowolny pionek dokładnie o dwa miejsca. Możesz też cofnąć własny pionek lub spekulanta.'),tr('There must be at least two pawns behind the one you choose.',
+   'Za wybranym pionkiem muszą stać co najmniej dwa inne.'),tr('Blue drops behind two shoppers.',
+   'Niebieski cofa się o dwa miejsca.')],
+ ['Lista społeczna',tr('Reverse a whole shop queue, including the spekulant. The last pawn becomes first.',
+   'Odwróć kolejność wszystkich pionków przed sklepem, łącznie ze spekulantem. Ostatni będzie pierwszy.'),tr('A one-pawn line cannot change order. Another copy can reverse the line again.',
+   'W kolejce muszą stać co najmniej dwa pionki. Kolejna „Lista społeczna” może znów odwrócić kolejność.'),tr('The spekulant takes the lead.',
+   'Spekulant jest teraz pierwszy.')],
+ ['Szczęśliwy traf',tr('Move one of your pawns into second place in a different shop queue.',
+   'Przenieś swój pionek na drugie miejsce w kolejce do innego sklepu.'),tr('Pick a different shop with a first pawn to stand behind. All five shops count as neighbours.',
+   'Wybierz inny sklep, przed którym ktoś już stoi. Wszystkie pięć sklepów ze sobą sąsiaduje.'),tr('Red joins another queue in second place.',
+   'Czerwony zajmuje drugie miejsce w innej kolejce.')],
+ ['Pomyłka w dostawie',tr('Move one item from a shop to any other shop. It keeps its original category.',
+   'Przenieś jeden towar do dowolnego innego sklepu. Towar zachowuje swoją kategorię.'),tr('The first shop needs stock. You can’t take from a truck or the bazar.',
+   'Weź towar ze sklepu. Nie wolno go zabrać z samochodu ani z bazaru.'),tr('A grocery item ends up at Meble.',
+   'Artykuł spożywczy trafia do sklepu meblowego.')],
+ ['Zwiększona dostawa',tr('Add one more item from a truck to its matching shop.',
+   'Dołóż do sklepu jeszcze jeden towar z odpowiedniego samochodu.'),tr('That shop must have received a delivery in phase 2 today, and its truck must still have stock.',
+   'Sklep musiał dziś dostać towar w fazie 2. Na samochodzie musi być jeszcze towar.'),tr('Two groceries become three.',
+   'Do dwóch artykułów spożywczych dochodzi trzeci.')],
+ ['Towar spod lady',tr('Take one good immediately and bring your first pawn home with it, before the shops open.',
+   'Jeszcze przed otwarciem sklepu zabierz do domu jeden towar razem ze swoim pionkiem z początku kolejki.'),tr('You need first place at a shop with goods for sale. A closed shop cannot sell.',
+   'Twój pionek musi być pierwszy, a w sklepie musi być towar. Podczas remanentu nie można kupować.'),tr('Red takes a good and goes home.',
+   'Czerwony zabiera towar do domu.')],
+ ['Remanent',tr('Close one shop for the rest of the day. Put this card on the shop until TePeZet.',
+   'Zamknij sklep do końca dnia. Zostaw na nim tę kartę aż do fazy TePeZet.'),tr('Choose an open shop with stock. The queue can still change, but nobody buys there today.',
+   'Wybierz otwarty sklep z towarem. Kolejność pionków nadal można zmieniać, ale nikt już dziś nic tam nie kupi.'),tr('The goods stay on the shelf.',
+   'Towary zostają na półce.')],
+ ['Kolega w Komitecie Wojewódzkim PZPR',tr('Privately peek at the next two karty dostawy. Put them back face down in the same order.',
+   'Podejrzyj dwie wierzchnie karty dostawy. Odłóż je zakryte w tej samej kolejności.'),tr('You can’t peek if the draw pile is empty. Never search the used deliveries.',
+   'Jeśli stos jest pusty, nie możesz zagrać tej karty. Nie wolno przeglądać zużytych kart dostawy.'),tr('Only you see the next deliveries.',
+   'Tylko ty widzisz, co przyjedzie w następnych dostawach.')]
+];
+const faq=[
+ [tr('Who wins a tie?',
+   'Jak rozstrzygnąć remis?'),tr('The first buyer or trader to finish the list wins immediately. If several finish at the same queue rank, most surplus goods wins. Still tied? It’s a draw.',
+   'Wygrywasz, gdy zdobędziesz ostatni towar z listy w sklepie lub na bazarze. Jeśli gracze stojący na tym samym miejscu w różnych kolejkach kończą zakupy jednocześnie, wygrywa ten z największą nadwyżką towarów. Jeśli nadwyżki są równe, jest remis.')],
+ [tr('What if all the goods run out?',
+   'Co, jeśli zabraknie towaru?'),tr('If every truck and shop is empty, finish the day, including bazar trades. Fewest missing goods wins. Then compare surplus goods. If still tied, it’s a draw.',
+   'Gdy w sklepach i na samochodach nie ma już towaru, dokończcie dzień wraz z wymianą na bazarze. Wygrywa ten, komu brakuje najmniej towarów z listy. Jeśli kilku graczom brakuje tyle samo, wygrywa ten z największą nadwyżką. Jeśli nadal jest po równo, ogłoście remis.')],
+ [tr('Do I need a particular product?',
+   'Czy muszę kupić konkretny produkt?'),tr('Any product of the required category counts. Track the symbol on the good, even if Pomyłka w dostawie moved it to another shop.',
+   'Liczy się dowolny towar z danej kategorii. Sprawdź symbol na karcie towaru, nawet jeśli przez „Pomyłkę w dostawie” trafił do innego sklepu.')],
+ [tr('Can I use a card at the bazar?',
+   'Czy mogę zagrać kartę na bazarze?'),tr('No. Cards cannot affect the bazar, its goods or its queue. You cannot trade directly with another family either.',
+   'Nie. Karty kolejki nie działają na bazar, jego towary ani kolejkę przed nim. Nie można też wymieniać się bezpośrednio z inną rodziną.')],
+ [tr('Which shops are neighbours?',
+   'Które sklepy ze sobą sąsiadują?'),tr('All five. With Szczęśliwy traf or Pomyłka w dostawie, choose any other shop.',
+   'Wszystkie pięć. Zagrywając „Szczęśliwy traf” lub „Pomyłkę w dostawie”, możesz wybrać dowolny inny sklep.')],
+ [tr('Can I play at an empty or closed shop?',
+   'Czy karty działają przy pustym lub zamkniętym sklepie?'),tr('All five cards that move pawns can still work there. You may affect a line even if you have nobody in it, as long as the card allows that target. Every card must have an effect.',
+   'Tak, możesz zagrać każdą z pięciu kart zmieniających ustawienie pionków. Możesz też zmieniać kolejkę, w której nie stoisz, o ile pozwala na to karta. Każda zagrana karta musi mieć skutek.')],
+ [tr('Can we undo another card?',
+   'Czy można cofnąć efekt innej karty?'),tr('Yes. For example, a second Lista społeczna can reverse the line again.',
+   'Tak. Na przykład druga „Lista społeczna” może przywrócić poprzednią kolejność.')],
+ [tr('What does the spekulant choose?',
+   'Który towar wybiera spekulant?'),tr('It takes the shop’s own category first. If only misdelivered goods remain, take the top one. Send it to its matching bazar pile, then move the pawn to the back of the same line.',
+   'Najpierw bierze towar z kategorii danego sklepu. Jeśli zostały tylko towary z błędnych dostaw, bierze ten z wierzchu. Odłóż go na odpowiedni stos na bazarze, a spekulanta przestaw na koniec tej samej kolejki.')],
+ [tr('Can the line extend past the A?',
+   'Czy kolejka może sięgać za literę A?'),tr('Yes. Start at K, keep pawns touching and continue beyond the printed letters as needed. There is no length limit.',
+   'Tak. Zacznij od K i ustawiaj pionki tak, żeby się stykały. Jeśli zabraknie liter, ustawiaj pionki dalej za A. Długość kolejki jest dowolna.')],
+ [tr('Can I check the discard piles?',
+   'Czy mogę zajrzeć do zużytych kart?'),tr('No. Leave used karty kolejki and karty dostawy alone until the reset.',
+   'Nie. Zużytych kart kolejki i kart dostawy nie wolno przeglądać. Zostaw je do sobotnich porządków.')],
+ [tr('What if my deck runs out?',
+   'Co, jeśli skończą mi się karty?'),tr('Draw only what you have. No early reshuffle. Used karty kolejki come back on Sobota, beneath the unplayed cards.',
+   'Dobierz tyle kart, ile zostało. Nie tasuj ich wcześniej. Dopiero w sobotę włożysz zagrane karty kolejki pod spód swojego stosu.')],
+ [tr('What happens on Sobota?',
+   'Co robimy w sobotę?'),saturday+tr(' With two players, reshuffle deliveries only on the second Saturday.',
+   ' W grze dwuosobowej karty dostawy tasujecie dopiero w drugą sobotę.')]
+];
+const sources=tr('<p class="sources">Based on the <a target="_blank" rel="noopener noreferrer" href="https://www.trefl.com/media/instruction/0/1/01228_instrukcja.pdf">Trefl Polish rulebook</a> (2020), the cards in this set and the historical essay in the <a target="_blank" rel="noopener noreferrer" href="https://edukacja.ipn.gov.pl/download/210/403725/GBinstrukcja2013podglad.pdf">IPN English booklet</a>. Game by Karol Madaj. This is an unofficial teaching guide.</p>',
+ '<p class="sources">Przewodnik powstał na podstawie <a target="_blank" rel="noopener noreferrer" href="https://www.trefl.com/media/instruction/0/1/01228_instrukcja.pdf">polskiej instrukcji firmy Trefl</a> (2020), kart z gry i tekstu historycznego z <a target="_blank" rel="noopener noreferrer" href="https://edukacja.ipn.gov.pl/download/210/403725/GBinstrukcja2013podglad.pdf">angielskiej instrukcji IPN</a>. Autorem gry jest Karol Madaj. Ten przewodnik jest nieoficjalny.</p>');
+return {sections,phases,saturday,cards,faq,sources};
+}

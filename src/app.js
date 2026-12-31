@@ -1,3 +1,13 @@
+let sections,phases,saturday,cards,faq,sources,areas,chartHelp,adjacent,pages,first,names,tabs;
+function loadContent(){
+ ({sections,phases,saturday,cards,faq,sources}=translatedRules());
+ areas=boardAreas();
+ names=tr(namesEN,namesPL);
+ ({pages,first,chartHelp,adjacent}=translatedGuide());
+ tabs=tr({phases:'Phases',cards:'Cards',players:'Setup',lists:'Lists',faq:'FAQ'},
+         {phases:'Fazy',cards:'Karty',players:'Start',lists:'Listy',faq:'Pytania'});
+}
+loadContent();
 const page=$('page'),controls=$('controls'),sheet=$('sheet'),paper=$('paper');
 const HOME=-1;
 const memoryKey='kolejka.guide.position.2';
@@ -12,26 +22,54 @@ const params=new URLSearchParams(location.search);
 const justUpdated=params.has('updated');
 let resumeAt=justUpdated?at:HOME;
 if(justUpdated)at=HOME;
-if(justUpdated||params.has('migrated'))history.replaceState(null,'',location.pathname);
+function syncLanguageURL(){
+ const url=new URL(location.href);
+ url.searchParams.delete('updated');
+ url.searchParams.delete('migrated');
+ if(isPL)url.searchParams.set('lang','pl');
+ else url.searchParams.delete('lang');
+ if(url.href!==location.href){
+  try{history.replaceState(null,'',url.href)}catch{} // Some offline file viewers block URL changes.
+ }
+}
+syncLanguageURL();
 const brand=document.querySelector('.brand');
 brand.dataset.step=HOME;
-$('menu').innerHTML=icon('menu',22)+'Chapters';
+function translateFrame(){
+ document.title=tr('Kolejka · How to play','Kolejka · Jak grać');
+ brand.setAttribute('aria-label',tr('Kolejka cover','Okładka przewodnika'));
+ controls.setAttribute('aria-label',tr('Guide navigation','Nawigacja po przewodniku'));
+ $('close').setAttribute('aria-label',tr('Close','Zamknij'));
+ $('menu').innerHTML=icon('menu',22)+tr('Chapters','Rozdziały');
+}
+translateFrame();
+function switchLanguage(lang){
+ if(sheet.open)sheet.close();
+ paper.replaceChildren();
+ useLanguage(lang);
+ syncLanguageURL();
+ loadContent();
+ translateFrame();
+ drawStep();
+ $('lesson-title').focus({preventScroll:true});
+}
 $('quick').innerHTML=icon('book',21)+'Ściąga';
 $('close').innerHTML=icon('close',23);
 function drawCover(){
  page.innerHTML=`<div class="poster">
  <div class="title-block">
- <h1 lang="pl">KOLEJKA</h1><div class="rubber">HOW TO PLAY</div>
- <div class="facts"><span>${icon('people')}2–5 players</span><span>${icon('clock',19)}60 min</span><span>${icon('person',19)}Ages 12+</span></div>
+ <h1 lang="pl">KOLEJKA</h1><div class="rubber">${tr('HOW TO PLAY','JAK GRAĆ')}</div>
+ <div class="facts"><span>${icon('people')}${tr('2–5 players','2–5 graczy')}</span><span>${icon('clock',19)}60 min</span><span>${icon('person',19)}${tr('Ages 12+','Od 12 lat')}</span></div>
  </div>
- <img class="street" width="1902" height="827" alt="A queue outside a Polish grocery store, in the style of a 1980s poster" src="${street}">
+ <img class="street" width="1902" height="827" alt="${tr('A queue outside a Polish grocery store, in the style of a 1980s poster','Kolejka przed sklepem spożywczym w stylu plakatu z lat 80.')}" src="${street}">
  </div>
  <section class="lesson">
-  <div class="kicker"><span>Poland, 1980s</span><i></i>${saveButton()}</div>
-  <h2 tabindex="-1" id="lesson-title">What’s the queue for?</h2>
-  <p>The shelves are nearly bare. A line is forming outside <em lang="pl">Spożywczy</em>, but nobody knows what the truck will bring. Where will you send your family?</p>
+  <div class="kicker"><span>${tr('Poland, 1980s','Polska, lata 80.')}</span><i></i>${saveButton()}</div>
+  <h2 tabindex="-1" id="lesson-title">${tr('What’s the queue for?','Za czym ta kolejka?')}</h2>
+  <p>${tr('The shelves are nearly bare. A line is forming outside <em lang="pl">Spożywczy</em>, but nobody knows what the truck will bring. Where will you send your family?','Półki świecą pustkami. Przed spożywczym już ustawia się kolejka, choć nikt nie wie, co dziś przywiozą. Dokąd wyślesz swoją rodzinę?')}</p>
  </section>`;
- controls.innerHTML=`<button data-step="${first[0]}" class="primary">Start guide${icon('next',24)}</button>`;
+ controls.innerHTML=`<button data-step="${first[0]}" class="primary">${tr('Start guide','Zaczynamy')}${icon('next',24)}</button>
+ <button class="language" data-lang="${tr('pl','en')}" lang="${tr('pl','en')}">${icon('globe',20)}${tr('Polski','English')}</button>`;
  $('announcement').textContent='Kolejka · '+$('lesson-title').textContent;
 }
 function kicker(ch){
@@ -47,26 +85,28 @@ function drawStep(){
  const p=pages[at],explore=p.map&&area>=0;
  const title=explore?areas[area][0]:p.title;
  const body=explore?areas[area][4]:p.body;
- const phase=p.phase===undefined?'':`<b>Tue · ${p.phase+1}/6</b>`;
- const badge=p.tag?`<div class="phase">${phase}<span lang="pl">${p.tag}</span></div>`:'';
+ const phase=p.phase===undefined?'':`<b>${tr('Tue','Wt.')} · ${p.phase+1}/6</b>`;
+ const badge=p.tag?`<div class="phase">${phase}<span>${p.tag}</span></div>`:'';
  const info=`<section class="lesson">
   ${badge}
   <h2 tabindex="-1" id="lesson-title">${title}</h2>
   <p>${body}</p>
   ${p.note?`<aside>${p.note}</aside>`:''}
   ${explore?'':p.link||''}
-  ${p.map?`<div class="map-keys">${explore?`<button data-area="-1" class="return">${icon('back',17)}Full board</button>`:''}<button class="text-link" data-open="areas">${icon('map',17)}Board index</button></div>`:''}
+  ${p.map?`<div class="map-keys">${explore?`<button data-area="-1" class="return">${icon('back',17)}${tr('Full board','Cała plansza')}</button>`:''}<button class="text-link" data-open="areas">${icon('map',17)}${tr('Board index','Pola planszy')}</button></div>`:''}
  </section>`;
  document.body.classList.toggle('map',!!p.map&&!explore);
  page.innerHTML=`${kicker(p.ch)}<div class="spread">
    <div class="visual ${p.map&&!explore?'board-overview':''}">
     <div id="figure" class="${p.static&&!explore?'plain':''}">${explore?spot(area):p.visual()}</div>
-    ${!p.static||explore?`<button id="replay" aria-label="Replay animation" title="Replay animation">${icon('replay',18)}Replay</button>`:''}
+    ${!p.static||explore?`<button id="replay" aria-label="${tr('Replay animation','Powtórz animację')}" title="${tr('Replay animation','Powtórz animację')}">${icon('replay',18)}${tr('Replay','Powtórz')}</button>`:''}
    </div>${info}</div>`;
  const last=at===pages.length-1;
- const progress=`<div class="segments" aria-label="Chapter ${p.ch+1} of 6">${sections.map((s,i)=>`<span class="${p.ch>=i?'active':''}"></span>`).join('')}</div>`;
- const nextLabel=last?'Go to setup':at+1===first[1]?'Your board':at+1===first[2]?'Setup':at+1===first[3]?'Sample day':at+1===first[4]?'Cards':at+1===first[5]?'Tips & history':'Next';
- controls.innerHTML=`<button data-step="${at-1}" class="back-btn">${icon('back',20)}Back</button>${progress}<button data-step="${last?first[2]:at+1}" class="primary">${nextLabel}${icon('next',24)}</button>`;
+ const progress=`<div class="segments" aria-label="${tr('Chapter '+(p.ch+1)+' of 6','Rozdział '+(p.ch+1)+' z 6')}">${sections.map((s,i)=>`<span class="${p.ch>=i?'active':''}"></span>`).join('')}</div>`;
+ const nextChapter=first.indexOf(at+1);
+ const nextLabel=last?tr('Go to setup','Przygotowanie'):nextChapter>0?
+  tr(['','Your board','Setup','Sample day','Cards','Tips & history'],['','Plansza','Przygotowanie','Przykładowy dzień','Karty','Rady i historia'])[nextChapter]:tr('Next','Dalej');
+ controls.innerHTML=`<button data-step="${at-1}" class="back-btn">${icon('back',20)}${tr('Back','Wstecz')}</button>${progress}<button data-step="${last?first[2]:at+1}" class="primary">${nextLabel}${icon('next',24)}</button>`;
  $('announcement').textContent=sections[p.ch]+' · '+title;
  mountPhoto();
 }
@@ -79,26 +119,29 @@ function go(i,a=-1,focus=false){
  window.scrollTo(0,0);
  if(focus)$('lesson-title').focus({preventScroll:true});
 }
-const tabs={phases:'Phases',cards:'Cards',players:'Setup',lists:'Lists',faq:'FAQ'};
+
 function disclosure(question,answer){
  return `<details><summary>${question}${icon('plus',18)}</summary><div>${answer}</div></details>`
 }
 function refContent(key){
  if(key==='offline')return travelSheet();
- if(key==='chapters')return '<div class="travel-row"><b>Offline &amp; PDF</b>'+saveButton()+'</div>'+
-  `<div class="update-row"><button id="update-guide" ${updating?'disabled':''}>${icon('replay',19)}Get latest version</button><div role="status" id="update-status">${updating?'Downloading the latest guide…':''}</div></div>`+
-  (at===HOME&&resumeAt!==HOME?`<button class="text-link" data-step="${resumeAt}">Resume · ${pages[resumeAt].title}</button>`:'')+
-  sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'][i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}Ściąga · Quick reference</button>`;
+ if(key==='chapters')return `<div class="languages" role="group" aria-label="${tr('Language','Język')}">
+  <button data-lang="en" lang="en" aria-pressed="${!isPL}">${!isPL?icon('check',18):''}English</button>
+  <button data-lang="pl" lang="pl" aria-pressed="${isPL}">${isPL?icon('check',18):''}Polski</button>
+ </div><div class="travel-row"><b>${tr('Offline &amp; PDF','Offline i PDF')}</b>${saveButton()}</div>`+
+  `<div class="update-row"><button id="update-guide" ${updating?'disabled':''}>${icon('replay',19)}${tr('Get latest version','Pobierz najnowszą wersję')}</button><div role="status" id="update-status">${updating?downloadingText():''}</div></div>`+
+  (at===HOME&&resumeAt!==HOME?`<button class="text-link" data-step="${resumeAt}">${tr('Resume','Wróć do lekcji')} · ${pages[resumeAt].title}</button>`:'')+
+  sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${tr(['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'],['Cel gry, fazy dnia i zwycięstwo','Sklepy, kolejki i karty','Rozgrywka dla czterech osób','Wtorek od rana do zamknięcia sklepów','Dziesięć przykładów z animacjami','Strategia i życie w PRL'])[i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}${tr('Ściąga · Quick reference','Ściąga')}</button>`;
  if(key==='areas')return areas.map(([title],i)=>`<button class="area-row" data-location="${i}">${title}${icon('forward',18)}</button>`).join('');
- if(key==='phases')return `<p><b>First day</b> · Place families and spekulanci during setup, then go straight to phase 2.</p>`+phases.map(([name,en,rule],i)=>disclosure(`<span><small>${number(i+1)} · ${en}</small>${name}</span>`,rule+`<button class="text-link" data-step="${pages.findIndex(p=>p.phase===i)}">See walkthrough ${icon('next',16)}</button>`)).join('')+disclosure('Sobota',saturday+' With two players, wait for the second Saturday to reshuffle deliveries.');
- if(key==='cards')return `<p>Each play must have an effect. No card affects the bazar. The first five moves work even at empty or closed shops.</p>`+cards.map(([name,body,limit],i)=>disclosure(name,body+' '+limit+`<button class="text-link" data-step="${first[4]+i}">Watch example ${icon('next',16)}</button>`)).join('');
- if(key==='players')return playerTable()+`<p>${chartHelp}</p><p>${adjacent}</p><p>Highest number starts. With two players, wait until the second Saturday to reshuffle deliveries.</p><button class="text-link" data-step="${first[2]}">Step-by-step setup ${icon('next',17)}</button>`;
- if(key==='lists')return `<p>Match any goods of each listed category. The other category counts as surplus.</p>`+lists.map(([name,qty],i)=>disclosure(`<span><small>NR ${i+1}</small>${name}</span>`,[4,3,2,1].map(n=>`<div class="list-row"><i style="background:${colors[qty.indexOf(n)]}"></i>${shops[qty.indexOf(n)]}<b>× ${n}</b></div>`).join(''))).join('');
+ if(key==='phases')return `<p>${tr('<b>First day</b> · Place families and spekulanci during setup, then go straight to phase 2.','<b>Pierwszy dzień</b> · Podczas przygotowania ustawcie rodziny i spekulantów. Zacznijcie od fazy 2.')}</p>`+phases.map(([name,en,rule],i)=>disclosure(`<span><small>${number(i+1)} · ${en}</small>${name}</span>`,rule+`<button class="text-link" data-step="${pages.findIndex(p=>p.phase===i)}">${tr('See walkthrough','Zobacz przykład')} ${icon('next',16)}</button>`)).join('')+disclosure('Sobota',saturday+tr(' With two players, wait for the second Saturday to reshuffle deliveries.',' W grze dwuosobowej potasujcie karty dostawy dopiero w drugą sobotę.'));
+ if(key==='cards')return `<p>${tr('Each play must have an effect. No card affects the bazar. The first five moves work even at empty or closed shops.','Każda zagrana karta musi coś zmienić. Karty nie działają na bazarze. Pierwszych pięciu można użyć nawet przy pustym lub zamkniętym sklepie.')}</p>`+cards.map(([name,body,limit],i)=>disclosure(name,body+' '+limit+`<button class="text-link" data-step="${first[4]+i}">${tr('Watch example','Zobacz animację')} ${icon('next',16)}</button>`)).join('');
+ if(key==='players')return playerTable()+`<p>${chartHelp}</p><p>${adjacent}</p><p>${tr('Highest number starts. With two players, wait until the second Saturday to reshuffle deliveries.','Zaczyna gracz z najwyższym numerem listy. W grze dwuosobowej potasujcie karty dostawy dopiero w drugą sobotę.')}</p><button class="text-link" data-step="${first[2]}">${tr('Step-by-step setup','Przygotowanie krok po kroku')} ${icon('next',17)}</button>`;
+ if(key==='lists')return `<p>${tr('Match any goods of each listed category. The other category counts as surplus.','Liczy się dowolny towar z danej kategorii. Towary z kategorii spoza listy to nadwyżka.')}</p>`+lists.map(([name,qty],i)=>disclosure(`<span><small>NR ${i+1}</small>${name}</span>`,[4,3,2,1].map(n=>`<div class="list-row"><i style="background:${colors[qty.indexOf(n)]}"></i>${shops[qty.indexOf(n)]}<b>× ${n}</b></div>`).join(''))).join('');
  return faq.map(pair=>disclosure(...pair)).join('')+sources;
 }
 function showSheet(key){
  const ref=!!tabs[key];
- $('sheet-name').innerHTML=ref?'Ściąga <small>Quick reference</small>':key==='offline'?'Offline &amp; PDF':key==='areas'?'Board index':'Chapters';
+ $('sheet-name').innerHTML=ref?tr('Ściąga <small>Quick reference</small>','Ściąga'):key==='offline'?tr('Offline &amp; PDF','Offline i PDF'):key==='areas'?tr('Board index','Pola planszy'):tr('Chapters','Rozdziały');
  $('tabs').hidden=!ref;
  $('tabs').innerHTML=ref?Object.entries(tabs).map(([k,t])=>`<button data-open="${k}" ${k===key?'aria-current="page"':''}>${t}</button>`).join(''):'';
  paper.innerHTML=refContent(key);
@@ -115,6 +158,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(b.id==='close'){sheet.close();return}
+ if(d.lang){switchLanguage(d.lang);return}
  if(d.open){showSheet(d.open);return}
  if(d.location!==undefined){go(first[1],+d.location,true);return}
  if(d.area!==undefined){go(at,+d.area,e.detail===0);return}
@@ -123,7 +167,7 @@ document.addEventListener('click',e=>{
   const f=$('figure');
   f.innerHTML=pages[at].map?spot(area):pages[at].visual();mountPhoto();
   b.classList.remove('again');void b.offsetWidth;b.classList.add('again');
-  $('announcement').textContent='Replaying '+$('lesson-title').textContent;
+  $('announcement').textContent=tr('Replaying ','Powtarzanie animacji · ')+$('lesson-title').textContent;
  }
 });
 document.addEventListener('keydown',e=>{
@@ -151,7 +195,7 @@ if(justUpdated){
  const label=page.querySelector('.kicker span');
  const original=label.textContent;
  label.className='updated';
- label.textContent='Guide updated';
- $('announcement').textContent='Guide updated. '+$('lesson-title').textContent;
+ label.textContent=tr('Guide updated','Zaktualizowano');
+ $('announcement').textContent=tr('Guide updated. ','Przewodnik zaktualizowany. ')+$('lesson-title').textContent;
  setTimeout(()=>{label.textContent=original;label.className=''},3500);
 }

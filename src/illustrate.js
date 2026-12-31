@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const number=n=>String(n).padStart(2,'0');
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const symbols={
+ globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/>',
  menu:'<path d="M2 5h20M2 12h20M2 19h20"/>',
  book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>',
@@ -23,7 +24,9 @@ function icon(name,size=21){return `<svg aria-hidden="true" width="${size}" heig
 const mark=`<svg width="55" height="34" viewBox="0 0 60 36" fill="currentColor" aria-hidden="true">${[9,30,51].map((x,i)=>`<g transform="translate(${x} ${i===1?0:6}) scale(${i===1?1:.82})"><circle cy="8" r="7"/><path d="M-4 14h8C4 23 10 24 10 31H-10C-10 24-4 23-4 14ZM-11 32H11V35H-11Z"/></g>`).join('')}</svg>`;
 const ink='#1e2c3d',red='#b73021',cream='#fff2d7';
 const pen={R:'#ce4132',B:'#286a99',G:'#357254',Y:'#e1a72e',S:'#25232a'};
-const names={R:'Red',B:'Blue',G:'Green',Y:'Yellow',S:'Spekulant'};
+const namesEN={R:'Red',B:'Blue',G:'Green',Y:'Yellow',S:'Spekulant'};
+const namesPL={R:'Czerwony',B:'Niebieski',G:'Zielony',Y:'Żółty',S:'Spekulant'};
+const pawnLetter=c=>isPL?namesPL[c][0]:c;
 function wrap(inner,x=0,y=0,s=1,deg=0){return `<g transform="translate(${x} ${y}) rotate(${deg}) scale(${s})">${inner}</g>`}
 function move(inner,dx=0,dy=0,delay=0,duration=.75,appear=false){
  if(reduced())return inner;
@@ -37,7 +40,7 @@ function box(x,y,w,h,fill=cream,stroke=ink,r=3){return `<rect x="${x}" y="${y}" 
 function line(x,y,x2,y2,dash='0',color=ink){return `<path d="M${x} ${y}L${x2} ${y2}" stroke="${color}" stroke-width="1.5" stroke-dasharray="${dash}"/>`}
 function pawn(c,x,y,s=1){
  const color=pen[c];
- return wrap(`<ellipse cx="2" cy="20" rx="17" ry="4" fill="#182538" opacity=".2"/><path d="M-6-6C-6 5-14 8-14 18Q0 23 14 18C14 8 6 5 6-6A11 11 0 1 0-6-6" stroke="#fff5dc" stroke-width="5" stroke-linejoin="round" fill="${color}"/><path d="M-6-6C-6 5-14 8-14 18Q0 23 14 18C14 8 6 5 6-6A11 11 0 1 0-6-6" stroke="#222b33" stroke-width="1.5" fill="${color}"/><path d="M-7-15q1-6 7-6" stroke="white" stroke-width="2.7" fill="none" opacity=".58"/><path d="M-13 14Q0 18 13 14" stroke="#172430" fill="none" opacity=".5" stroke-width="1.5"/>${label(c==='S'?'S':c,0,12,13,c==='Y'?ink:'white')}`,x,y,s)
+ return wrap(`<ellipse cx="2" cy="20" rx="17" ry="4" fill="#182538" opacity=".2"/><path d="M-6-6C-6 5-14 8-14 18Q0 23 14 18C14 8 6 5 6-6A11 11 0 1 0-6-6" stroke="#fff5dc" stroke-width="5" stroke-linejoin="round" fill="${color}"/><path d="M-6-6C-6 5-14 8-14 18Q0 23 14 18C14 8 6 5 6-6A11 11 0 1 0-6-6" stroke="#222b33" stroke-width="1.5" fill="${color}"/><path d="M-7-15q1-6 7-6" stroke="white" stroke-width="2.7" fill="none" opacity=".58"/><path d="M-13 14Q0 18 13 14" stroke="#172430" fill="none" opacity=".5" stroke-width="1.5"/>${label(pawnLetter(c),0,12,13,c==='Y'?ink:'white')}`,x,y,s)
 }
 const pictos=[
  '<path d="M0-5Q-4-10-8-9M1-5q1-7 6-7M-1-4C-18 5-5 13 0 10 7 13 16 3 1-4Z"/><path d="M-3 0Q-8 4-4 7"/>',
@@ -67,18 +70,18 @@ function cardArt(i){
  if(i<4){
   const order=['RBGYS','RBGYS','GRBYS','SYGRB'][i];
   const start=['BRGYS','BGRYS','BGRYS','BRGYS'][i];
-  s+=receipt('SKLEP',57,43,82)+label('FRONT',57,80,11,red)+line(57,87,57,167,'3 3',red)+line(40,158,316,158)+label('WAS',19,182,10,ink);
-  s+=start.split('').map((c,k)=>label(c,57+61*k,182,13,pen[c]==='#e1a72e'?'#79612a':pen[c],'middle','type')).join('');
-  s+=label('AFTER THE CARD',230,47,12,ink,'middle','type');
+  s+=receipt('SKLEP',57,43,82)+label(tr('FRONT','PRZÓD'),57,80,11,red)+line(57,87,57,167,'3 3',red)+line(40,158,316,158)+label(tr('WAS','BYŁO'),19,182,10,ink);
+  s+=start.split('').map((c,k)=>label(pawnLetter(c),57+61*k,182,13,pen[c]==='#e1a72e'?'#79612a':pen[c],'middle','type')).join('');
+  s+=label(tr('AFTER THE CARD','PO ZAGRANIU KARTY'),230,47,12,ink,'middle','type');
   s+=order.split('').map((c,k)=>move(pawn(c,57+61*k,126,1.3),(start.indexOf(c)-k)*61,0,.6,1.1)).join('');
  }else if(i===4){
   s+=receipt('KIOSK',91,35)+receipt('MEBLE',269,35)+line(180,16,180,185,'4 4');
   s+=pawn('G',91,78,.94)+pawn('B',269,78,.94)+move(pawn('Y',269,170,.94),0,-46,.5)+move(pawn('R',269,124,.94),-178,0,.6);
  }else if(i===5||i===6){
-  s+=receipt(i===5?'SPOŻYWCZY':'TRUCK',82,48,124)+receipt(i===5?'MEBLE':'SPOŻYWCZY',269,48,124)+label('→',176,127,32,red);
+  s+=receipt(i===5?'SPOŻYWCZY':tr('TRUCK','SAMOCHÓD'),82,48,124)+receipt(i===5?'MEBLE':'SPOŻYWCZY',269,48,124)+label('→',176,127,32,red);
   s+=good(0,62,118,1.15)+good(i===5?2:0,238,118,1.15)+(i===6?good(0,268,118,1.15):'')+move(good(0,301,118,1.15),-192,0,.55);
  }else if(i===7){
-  s+=receipt('KIOSK',83,39)+receipt('HOME',275,39)+label('→',175,126,32,red)+move(pawn('B',70,117,1.1),0,53,.66)+move(pawn('R',244,117,1.1)+good(4,301,117,1.2),-174,0,.45);
+  s+=receipt('KIOSK',83,39)+receipt(tr('HOME','DOM'),275,39)+label('→',175,126,32,red)+move(pawn('B',70,117,1.1),0,53,.66)+move(pawn('R',244,117,1.1)+good(4,301,117,1.2),-174,0,.45);
  }else if(i===8){
   s+=receipt('ODZIEŻ',180,40,118)+good(3,141,110,1.4)+good(3,218,110,1.4)+pop(stamp('REMANENT',180,122,169),.65);
  }else{
@@ -102,36 +105,37 @@ function listArt(n=2,filled=0){
   const starter=wrap('<circle r="18" fill="'+pen.B+'" stroke="'+cream+'" stroke-width="3"/>'+label('1',0,7,21,cream),244,28);
   s=move(s,0,90,.1,.6,true)+pop(starter,.78);
  }
- return drawing(s,data[0]+', list '+n+' with '+(Array.isArray(filled)?filled.reduce((a,b)=>a+b,0):filled)+' goods collected',225)
+ const total=Array.isArray(filled)?filled.reduce((a,b)=>a+b,0):filled;
+ return drawing(s,data[0]+tr(', list '+n+' with '+total+' goods collected',', lista nr '+n+'. Zebrano '+total+' z 10 towarów.'),225)
 }
 function goalArt(){
- let art=label('YOUR FAMILY',180,28,17)+line(20,103,340,103,'3 4')+label('10 GOODS TO COLLECT',180,130,17);
+ let art=label(tr('YOUR FAMILY','TWOJA RODZINA'),180,28,17)+line(20,103,340,103,'3 4')+label(tr('10 GOODS TO COLLECT','10 TOWARÓW DO ZDOBYCIA'),180,130,17);
  for(let i=0;i<5;i++)art+=pop(pawn('R',62+i*59,65,1.12),i*.12);
  const goods=lists[1][1].flatMap((amount,shop)=>Array(amount).fill(shop));
  goods.forEach((shop,n)=>{art+=pop(good(shop,31+n*31+shop*6,165,.77),.72+n*.10)});
- return drawing(art,'Five red family pawns and ten goods to collect.');
+ return drawing(art,tr('Five red family pawns and ten goods to collect.','Pięć czerwonych pionków rodziny i dziesięć towarów do zdobycia.'));
 }
 function familyArt(){
  let s=Array.from({length:5},(_,i)=>pop(pawn('R',60+i*60,47,1.19),i*.17)).join('');
  s+=line(25,82,335,82,'3 4')+deck(83,145,1.12,red,7)+label('7',79,196,13,ink,'middle','type');
- s+=Array.from({length:3},(_,i)=>move(wrap(deck(0,0,1,red,1),196+42*i,i===1?132:139,1,(i-1)*12),-110-42*i,0,.6+.25*i,.6,true)).join('')+label('3 IN HAND',239,196,13,ink,'middle','type');
- return drawing(s,'Five red pawns, three cards in hand and seven left to draw');
+ s+=Array.from({length:3},(_,i)=>move(wrap(deck(0,0,1,red,1),196+42*i,i===1?132:139,1,(i-1)*12),-110-42*i,0,.6+.25*i,.6,true)).join('')+label(tr('3 IN HAND','3 NA RĘCE'),239,196,13,ink,'middle','type');
+ return drawing(s,tr('Five red pawns, three cards in hand and seven left to draw','Pięć czerwonych pionków, trzy karty na ręce i siedem w talii.'));
 }
 function resetArt(sat){
- let s=receipt(sat?'RETURNED':'USED',78,39,108)+receipt(sat?'DRAW PILE':'KOSZ',279,39,108)+label('→',176,124,28,red);
+ let s=receipt(sat?tr('RETURNED','ZWRÓCONE'):tr('USED','ZUŻYTE'),78,39,108)+receipt(sat?tr('DRAW PILE','TALIA'):'KOSZ',279,39,108)+label('→',176,124,28,red);
  if(sat)s+=move(deck(278,143,1,red,7),-200,-22,.5)+move(deck(288,112,1,red,3),0,-26,.55);
  else s+=move(deck(273,125,1.2,ink,2),-196,0,.5);
- return drawing(s,sat?'Shuffle returned cards separately and put them below the unplayed stack.':'Discard deliveries to kosz.');
+ return drawing(s,sat?tr('Shuffle returned cards separately and put them below the unplayed stack.','Potasuj zwrócone karty osobno i wsuń je pod niewykorzystane karty.'):tr('Discard deliveries to kosz.','Odłóż karty dostawy do kosza.'));
 }
 
 function weekArt(){
  let s=label('KARTY KOLEJKI',180,25,14,ink,'middle','type')+line(17,39,343,39);
- ['MON','TUE','WED','THU','FRI'].forEach((day,i)=>{
+ tr(['MON','TUE','WED','THU','FRI'],['PON','WT','ŚR','CZW','PT']).forEach((day,i)=>{
    const x=46+i*67,count=[3,3,3,1,0][i];
    s+=label(day,x,61,13,ink,'middle','type');
    for(let j=0;j<count;j++)s+=pop(deck(x,121-j*15,.69,red,1),i*.35+j*.09);
    if(!count)s+=pop(box(x-17,99,34,44,'none','#91856b')+line(x-16,141,x+16,101,'0','#91856b'),1.6);
    s+=pop(label(count,x,180,24,i>2?red:ink),i*.35+.24);
  });
- return drawing(s,'Playing three cards on Monday, Tuesday and Wednesday leaves one for Thursday and none for Friday.');
+ return drawing(s,tr('Playing three cards on Monday, Tuesday and Wednesday leaves one for Thursday and none for Friday.','Jeśli od poniedziałku do środy zagrasz po trzy karty dziennie, na czwartek zostanie jedna, a na piątek żadna.'));
 }
