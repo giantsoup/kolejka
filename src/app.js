@@ -8,6 +8,11 @@ try {
  const saved=Number(localStorage.getItem(memoryKey)??(previous>0?previous:HOME));
  if(Number.isInteger(saved)&&pages[saved])at=saved;
 }catch{}
+const params=new URLSearchParams(location.search);
+const justUpdated=params.has('updated');
+let resumeAt=justUpdated?at:HOME;
+if(justUpdated)at=HOME;
+if(justUpdated||params.has('migrated'))history.replaceState(null,'',location.pathname);
 const brand=document.querySelector('.brand');
 brand.dataset.step=HOME;
 $('menu').innerHTML=icon('menu',22)+'Chapters';
@@ -68,7 +73,7 @@ function drawStep(){
 function go(i,a=-1,focus=false){
  if(!Number.isInteger(i)||(i!==HOME&&!pages[i]))return;
  if(sheet.open)sheet.close();
- at=i;area=a;
+ at=i;area=a;resumeAt=HOME;
  try {localStorage.setItem(memoryKey,String(at))}catch{}
  drawStep();
  window.scrollTo(0,0);
@@ -80,7 +85,10 @@ function disclosure(question,answer){
 }
 function refContent(key){
  if(key==='offline')return travelSheet();
- if(key==='chapters')return '<div class="travel-row"><b>Offline &amp; PDF</b>'+saveButton()+'</div>'+sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'][i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}Ściąga · Quick reference</button>`;
+ if(key==='chapters')return '<div class="travel-row"><b>Offline &amp; PDF</b>'+saveButton()+'</div>'+
+  `<div class="update-row"><button id="update-guide" ${updating?'disabled':''}>${icon('replay',19)}Get latest version</button><div role="status" id="update-status">${updating?'Downloading the latest guide…':''}</div></div>`+
+  (at===HOME&&resumeAt!==HOME?`<button class="text-link" data-step="${resumeAt}">Resume · ${pages[resumeAt].title}</button>`:'')+
+  sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'][i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}Ściąga · Quick reference</button>`;
  if(key==='areas')return areas.map(([title],i)=>`<button class="area-row" data-location="${i}">${title}${icon('forward',18)}</button>`).join('');
  if(key==='phases')return `<p><b>First day</b> · Place families and spekulanci during setup, then go straight to phase 2.</p>`+phases.map(([name,en,rule],i)=>disclosure(`<span><small>${number(i+1)} · ${en}</small>${name}</span>`,rule+`<button class="text-link" data-step="${pages.findIndex(p=>p.phase===i)}">See walkthrough ${icon('next',16)}</button>`)).join('')+disclosure('Sobota',saturday+' With two players, wait for the second Saturday to reshuffle deliveries.');
  if(key==='cards')return `<p>Each play must have an effect. No card affects the bazar. The first five moves work even at empty or closed shops.</p>`+cards.map(([name,body,limit],i)=>disclosure(name,body+' '+limit+`<button class="text-link" data-step="${first[4]+i}">Watch example ${icon('next',16)}</button>`)).join('');
@@ -139,3 +147,11 @@ page.addEventListener('touchend',e=>{
  if(Date.now()-time<820&&Math.abs(dx)>58&&Math.abs(dx)>1.8*Math.abs(t.clientY-y))go(at+(dx<0?1:-1));
 },{passive:true});
 drawStep();
+if(justUpdated){
+ const label=page.querySelector('.kicker span');
+ const original=label.textContent;
+ label.className='updated';
+ label.textContent='Guide updated';
+ $('announcement').textContent='Guide updated. '+$('lesson-title').textContent;
+ setTimeout(()=>{label.textContent=original;label.className=''},3500);
+}

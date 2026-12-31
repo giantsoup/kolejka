@@ -12,11 +12,17 @@ An unofficial, English-language companion to Karol Madaj’s Polish board game. 
 
 The guide saves its position locally. The service worker caches all lessons, artwork, fonts, icons and animations. Source links and the separate PDF download require an internet connection. Clearing website data removes local progress and the offline cache.
 
+## Refresh a saved copy
+
+While online, open **Chapters → Get latest version**. The guide verifies the download before replacing the offline copy and reopens at the cover. To continue the lesson you were reading, tap **Chapters → Resume**.
+
+If an older copy has no update button, [open the updater](https://giantsoup.github.io/kolejka/update.html). A Home Screen installation has its own storage, so reopen it online and check for **Ready offline** there as well.
+
 ## Build
 
 GitHub Pages serves the committed `docs/` directory. Run `node build.mjs` after editing the files in `src/` or the embedded assets. The build refreshes the service worker cache version. The downloadable PDF is a separate edition with still illustrations.
 
-The checks use Playwright. Install it locally with `npm install --no-save playwright` and `npx playwright install chromium webkit`. Run `node checks/verify.cjs` and `node checks/regression.cjs` against the build. To regenerate the PNG icons from the original three-pawn storefront in `assets/kolejka.svg`, run `node checks/icons.cjs` before building.
+The checks use Playwright. Install it locally with `npm install --no-save playwright` and `npx playwright install chromium webkit`. Run `node checks/verify.cjs`, `node checks/regression.cjs` and `node checks/update.cjs` against the build. To regenerate the PNG icons from the original three-pawn storefront in `assets/kolejka.svg`, run `node checks/icons.cjs` before building.
 
 ## Sources
 

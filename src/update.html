@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf1dc">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>Update Kolejka</title>
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fbf1dc;color:#192a3e;font:17px/1.45 system-ui,sans-serif}
+main{width:min(86%,380px);border-top:5px double;padding:24px 0}
+h1{font:900 2.8rem/.98 system-ui,sans-serif;letter-spacing:-.05em;margin:0;text-transform:uppercase}
+p{margin:20px 0}
+button,a{display:block;text-align:center;font:700 17px/50px system-ui,sans-serif}
+button{border:0;border-radius:4px;width:100%;background:#b63424;color:#fff8e8}
+button:disabled{display:none}
+a{color:#b63424}
+</style>
+</head>
+<body>
+<main>
+<h1>Kolejka</h1>
+<p role="status" id="update-status">Opening the guide…</p>
+<button id="update-guide">Try again</button>
+<a href="./">Back to the guide</a>
+</main>
+<script>
+'use strict';
+/*UPDATE*/
+updateGuide();
+</script>
+</body>
+</html>

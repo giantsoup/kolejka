@@ -428,10 +428,14 @@ details>div .text-link{margin:4px 0 -6px}
  .visual:has(#replay)+.lesson .phase{padding-right:0}
 }
 .availability{font:500 12px var(--mono);min-height:44px;margin:-11px 0;gap:5px;letter-spacing:0;color:var(--muted)}
-.availability[data-state=ready]{color:#276047}
+.updated,.availability[data-state=ready]{color:#276047}
 .availability[data-state=failed]{color:var(--red)}
 .availability span{border-bottom:1px dotted currentColor;white-space:nowrap}
 .travel-row{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px dashed var(--rule)}
+.update-row{border-bottom:1px dashed var(--rule);color:var(--red)}
+#update-guide{min-height:48px;width:100%;justify-content:flex-start}
+#update-guide:disabled{color:var(--muted)}
+#update-status:not(:empty){padding-bottom:12px;font-size:15px}
 #save-progress{border-left:3px solid #276047;margin-top:16px;padding:2px 0 2px 13px}
 #save-progress>b{font:700 23px var(--display)}
 #save-progress p{margin:3px 0 0}
@@ -870,20 +874,21 @@ async function ensureSaved(){
  let timer,port;
  try{
   const service=navigator.serviceWorker;
-  const script=new URL('./sw.js',location.href).href;
+  const script=new URL('./sw.js',location.href);
+  const controlled=()=>service.controller?.scriptURL.split('?')[0]===script.href;
   const check=async()=>{
-   if(service.controller?.scriptURL!==script){
+   if(!controlled()){
     await service.register('./sw.js',{scope:'./',updateViaCache:'none'});
     await service.ready;
-    if(service.controller?.scriptURL!==script)
+    if(!controlled())
       await new Promise(resolve=>service.addEventListener('controllerchange',resolve,{once:true}));
    }
-   if(service.controller?.scriptURL!==script)return false;
+   if(!controlled())return false;
    const channel=new MessageChannel();
    port=channel.port1;
    return new Promise(resolve=>{
     port.onmessage=event=>resolve(event.data===true);
-    service.controller.postMessage('check-guide',[channel.port2]);
+    service.controller.postMessage('check-saved-guide',[channel.port2]);
    });
   };
   const ok=await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),25000)})]);
@@ -898,6 +903,60 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureSave
 navigator.serviceWorker?.addEventListener('controllerchange',ensureSaved);
 document.addEventListener('click',e=>{if(e.target.closest('#retry-save'))ensureSaved()});
 
+// Also embedded in update.html, a network-only entry point for older installations.
+let updating=false;
+async function updateGuide(){
+ if(updating)return;
+ updating=true;
+ const show=(message)=>{
+  const button=document.getElementById('update-guide');
+  if(!button)return;
+  button.disabled=updating;
+  document.getElementById('update-status').textContent=message;
+ };
+ show('Downloading the latest guide…');
+ let timer;
+ try{
+  if(location.protocol==='file:')throw new Error('A connection is required');
+  if(!navigator.serviceWorker){
+   const fresh='./index.html?updated='+Date.now();
+   const response=await fetch(fresh,{cache:'reload'});
+   if(!response.ok)throw new Error('Guide download failed');
+   await response.arrayBuffer();
+   location.replace(fresh);
+   return;
+  }
+  // A distinct script URL forces an install even if the worker itself is current
+  // and only its saved copy of the guide is stale.
+  const script=new URL('./sw.js',location.href);
+  script.searchParams.set('refresh',Date.now());
+  const install=async()=>{
+   const registration=await navigator.serviceWorker.register(script.href,{scope:'./',updateViaCache:'none'});
+   const worker=[registration.installing,registration.waiting,registration.active].find(w=>w?.scriptURL===script.href);
+   if(!worker)throw new Error('Update was superseded');
+   await new Promise((resolve,reject)=>{
+    function check(){
+     if(worker.state==='activated'||worker.state==='redundant'){
+      worker.removeEventListener('statechange',check);
+      if(worker.state==='activated')resolve();
+      else reject(new Error('Could not save the guide'));
+     }
+    }
+    worker.addEventListener('statechange',check);
+    check();
+   });
+  };
+  await Promise.race([install(),new Promise((_,reject)=>{timer=setTimeout(reject,30000)})]);
+  location.replace('./?updated='+Date.now());
+ }catch{
+  updating=false;
+  show('Couldn’t update. Check your connection and try again. Any saved copy is unchanged.');
+ }finally{clearTimeout(timer)}
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('#update-guide'))updateGuide();
+});
+
 const page=$('page'),controls=$('controls'),sheet=$('sheet'),paper=$('paper');
 const HOME=-1;
 const memoryKey='kolejka.guide.position.2';
@@ -908,6 +967,11 @@ try {
  const saved=Number(localStorage.getItem(memoryKey)??(previous>0?previous:HOME));
  if(Number.isInteger(saved)&&pages[saved])at=saved;
 }catch{}
+const params=new URLSearchParams(location.search);
+const justUpdated=params.has('updated');
+let resumeAt=justUpdated?at:HOME;
+if(justUpdated)at=HOME;
+if(justUpdated||params.has('migrated'))history.replaceState(null,'',location.pathname);
 const brand=document.querySelector('.brand');
 brand.dataset.step=HOME;
 $('menu').innerHTML=icon('menu',22)+'Chapters';
@@ -968,7 +1032,7 @@ function drawStep(){
 function go(i,a=-1,focus=false){
  if(!Number.isInteger(i)||(i!==HOME&&!pages[i]))return;
  if(sheet.open)sheet.close();
- at=i;area=a;
+ at=i;area=a;resumeAt=HOME;
  try {localStorage.setItem(memoryKey,String(at))}catch{}
  drawStep();
  window.scrollTo(0,0);
@@ -980,7 +1044,10 @@ function disclosure(question,answer){
 }
 function refContent(key){
  if(key==='offline')return travelSheet();
- if(key==='chapters')return '<div class="travel-row"><b>Offline &amp; PDF</b>'+saveButton()+'</div>'+sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'][i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}Ściąga · Quick reference</button>`;
+ if(key==='chapters')return '<div class="travel-row"><b>Offline &amp; PDF</b>'+saveButton()+'</div>'+
+  `<div class="update-row"><button id="update-guide" ${updating?'disabled':''}>${icon('replay',19)}Get latest version</button><div role="status" id="update-status">${updating?'Downloading the latest guide…':''}</div></div>`+
+  (at===HOME&&resumeAt!==HOME?`<button class="text-link" data-step="${resumeAt}">Resume · ${pages[resumeAt].title}</button>`:'')+
+  sections.map((s,i)=>`<button class="chapter-row" data-step="${first[i]}" ${i===pages[at]?.ch?'aria-current="step"':''}><span>${number(i+1)}</span><div><b>${s}</b><small>${['Goal, phases and winning','Shops, queues and cards','Prepare a four-player game','Tuesday, from queues to closing','Ten animated examples','Strategy and life in the PRL'][i]}</small></div>${icon('forward',19)}</button>`).join('')+`<button class="text-link" data-open="phases">${icon('book',20)}Ściąga · Quick reference</button>`;
  if(key==='areas')return areas.map(([title],i)=>`<button class="area-row" data-location="${i}">${title}${icon('forward',18)}</button>`).join('');
  if(key==='phases')return `<p><b>First day</b> · Place families and spekulanci during setup, then go straight to phase 2.</p>`+phases.map(([name,en,rule],i)=>disclosure(`<span><small>${number(i+1)} · ${en}</small>${name}</span>`,rule+`<button class="text-link" data-step="${pages.findIndex(p=>p.phase===i)}">See walkthrough ${icon('next',16)}</button>`)).join('')+disclosure('Sobota',saturday+' With two players, wait for the second Saturday to reshuffle deliveries.');
  if(key==='cards')return `<p>Each play must have an effect. No card affects the bazar. The first five moves work even at empty or closed shops.</p>`+cards.map(([name,body,limit],i)=>disclosure(name,body+' '+limit+`<button class="text-link" data-step="${first[4]+i}">Watch example ${icon('next',16)}</button>`)).join('');
@@ -1039,6 +1106,14 @@ page.addEventListener('touchend',e=>{
  if(Date.now()-time<820&&Math.abs(dx)>58&&Math.abs(dx)>1.8*Math.abs(t.clientY-y))go(at+(dx<0?1:-1));
 },{passive:true});
 drawStep();
+if(justUpdated){
+ const label=page.querySelector('.kicker span');
+ const original=label.textContent;
+ label.className='updated';
+ label.textContent='Guide updated';
+ $('announcement').textContent='Guide updated. '+$('lesson-title').textContent;
+ setTimeout(()=>{label.textContent=original;label.className=''},3500);
+}
 
 </script>
 <!-- Embedded fonts, including Barlow Condensed

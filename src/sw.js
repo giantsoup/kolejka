@@ -9,7 +9,14 @@ const guide = urls[0];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache = await caches.open(version);
-    await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
+    // Bypass old HTTP cache entries. Only replace the offline document once the
+    // complete download matches this build and the other assets are available.
+    const request = new URL(guide);
+    request.searchParams.set('build',new URL(self.location.href).searchParams.get('refresh')||version);
+    const response = await fetch(request,{cache:'no-store',integrity:'GUIDE_INTEGRITY'});
+    if(!response.ok)throw new Error('Guide download failed');
+    await cache.addAll(urls.slice(1).map(url=>new Request(url,{cache:'reload'})));
+    await cache.put(guide,response);
     await self.skipWaiting();
   })());
 });
@@ -38,7 +45,8 @@ self.addEventListener('fetch',event=>{
 });
 // The entire guide (including artwork, type and animation code) lives in one document.
 self.addEventListener('message',event=>{
-  if(event.data!=='check-guide'||!event.ports[0])return;
+  const legacy = event.data==='check-guide';
+  if((!legacy&&event.data!=='check-saved-guide')||!event.ports[0])return;
   event.waitUntil((async()=>{
     const cache = await caches.open(version);
     let saved = await cache.match(guide,{ignoreVary:true});
@@ -47,5 +55,15 @@ self.addEventListener('message',event=>{
       saved = await cache.match(guide,{ignoreVary:true});
     }
     return !!saved?.ok;
-  })().then(ok=>event.ports[0].postMessage(ok),()=>event.ports[0].postMessage(false)));
+  })().then(ok=>{
+    event.ports[0].postMessage(ok);
+    // Older Home Screen copies only ask about offline availability when the
+    // controller changes. Reload those documents once to expose the new menu.
+    if(ok&&legacy&&event.source?.type==='window'){
+      const url = new URL(event.source.url);
+      if(url.searchParams.has('migrated'))return;
+      url.search = url.hash = '';
+      if(url.href===scope||url.href===guide)return event.source.navigate(url.href+'?migrated').catch(()=>{});
+    }
+  },()=>event.ports[0].postMessage(false)));
 });

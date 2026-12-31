@@ -41,20 +41,21 @@ async function ensureSaved(){
  let timer,port;
  try{
   const service=navigator.serviceWorker;
-  const script=new URL('./sw.js',location.href).href;
+  const script=new URL('./sw.js',location.href);
+  const controlled=()=>service.controller?.scriptURL.split('?')[0]===script.href;
   const check=async()=>{
-   if(service.controller?.scriptURL!==script){
+   if(!controlled()){
     await service.register('./sw.js',{scope:'./',updateViaCache:'none'});
     await service.ready;
-    if(service.controller?.scriptURL!==script)
+    if(!controlled())
       await new Promise(resolve=>service.addEventListener('controllerchange',resolve,{once:true}));
    }
-   if(service.controller?.scriptURL!==script)return false;
+   if(!controlled())return false;
    const channel=new MessageChannel();
    port=channel.port1;
    return new Promise(resolve=>{
     port.onmessage=event=>resolve(event.data===true);
-    service.controller.postMessage('check-guide',[channel.port2]);
+    service.controller.postMessage('check-saved-guide',[channel.port2]);
    });
   };
   const ok=await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),25000)})]);

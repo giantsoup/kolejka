@@ -293,10 +293,14 @@ details>div .text-link{margin:4px 0 -6px}
  .visual:has(#replay)+.lesson .phase{padding-right:0}
 }
 .availability{font:500 12px var(--mono);min-height:44px;margin:-11px 0;gap:5px;letter-spacing:0;color:var(--muted)}
-.availability[data-state=ready]{color:#276047}
+.updated,.availability[data-state=ready]{color:#276047}
 .availability[data-state=failed]{color:var(--red)}
 .availability span{border-bottom:1px dotted currentColor;white-space:nowrap}
 .travel-row{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px dashed var(--rule)}
+.update-row{border-bottom:1px dashed var(--rule);color:var(--red)}
+#update-guide{min-height:48px;width:100%;justify-content:flex-start}
+#update-guide:disabled{color:var(--muted)}
+#update-status:not(:empty){padding-bottom:12px;font-size:15px}
 #save-progress{border-left:3px solid #276047;margin-top:16px;padding:2px 0 2px 13px}
 #save-progress>b{font:700 23px var(--display)}
 #save-progress p{margin:3px 0 0}
