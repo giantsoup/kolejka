@@ -1,0 +1,17 @@
+{
+  "name": "Kolejka · How to play",
+  "short_name": "Kolejka",
+  "description": "An illustrated offline guide to Kolejka with a sample day, card animations and a quick reference.",
+  "lang": "en",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf1dc",
+  "theme_color": "#fbf1dc",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
